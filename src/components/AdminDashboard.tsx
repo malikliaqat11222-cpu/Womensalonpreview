@@ -41,6 +41,7 @@ import {
 } from '../i18n';
 import { SafeImage } from './SafeImage';
 import { SpecialistPortrait } from './SpecialistPortrait';
+import { apiFetch, subscribeSalonEvents } from '../lib/apiClient';
 
 interface AdminDashboardProps {
   lang: Language;
@@ -134,7 +135,7 @@ export function AdminDashboard({
       setLoginError('');
       setLoginLoading(true);
       try {
-        const res = await fetch('/api/admin/login', {
+        const res = await apiFetch('/api/admin/login', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ passcode: suppliedPasscode ?? passcode }),
@@ -166,7 +167,7 @@ export function AdminDashboard({
     if (!token) return;
     setLoading(true);
     try {
-      const res = await fetch('/api/admin/overview', {
+      const res = await apiFetch('/api/admin/overview', {
         headers: { Authorization: `Bearer ${token}` },
       });
       if (res.status === 401) {
@@ -190,7 +191,7 @@ export function AdminDashboard({
     setWhatsappSaved(false);
     setSavingWhatsapp(true);
     try {
-      const res = await fetch('/api/admin/settings', {
+      const res = await apiFetch('/api/admin/settings', {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -224,11 +225,9 @@ export function AdminDashboard({
 
   useEffect(() => {
     if (!token) return;
-    const es = new EventSource('/api/events/stream');
-    es.onmessage = () => {
+    return subscribeSalonEvents(() => {
       fetchAdminData();
-    };
-    return () => es.close();
+    });
   }, [token, fetchAdminData]);
 
   async function handleStatusUpdate(booking: Booking, status: BookingStatus) {
@@ -239,7 +238,7 @@ export function AdminDashboard({
       if (status === 'rescheduled') {
         payload.timeSlotId = '17:30';
       }
-      const res = await fetch(`/api/admin/bookings/${booking.id}/status`, {
+      const res = await apiFetch(`/api/admin/bookings/${booking.id}/status`, {
         method: 'PATCH',
         headers: {
           'Content-Type': 'application/json',
@@ -278,7 +277,7 @@ export function AdminDashboard({
         reader.readAsDataURL(file);
       });
 
-      const res = await fetch('/api/admin/upload-image', {
+      const res = await apiFetch('/api/admin/upload-image', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -310,7 +309,7 @@ export function AdminDashboard({
       : '/api/admin/services';
     const method = editingServiceId ? 'PATCH' : 'POST';
 
-    const res = await fetch(url, {
+    const res = await apiFetch(url, {
       method,
       headers: {
         'Content-Type': 'application/json',
@@ -364,7 +363,7 @@ export function AdminDashboard({
 
   async function handleToggleSpecialOffer(srv: SalonService) {
     if (!token) return;
-    const res = await fetch(`/api/admin/services/${srv.id}`, {
+    const res = await apiFetch(`/api/admin/services/${srv.id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -380,7 +379,7 @@ export function AdminDashboard({
 
   async function handleDeleteService(id: string) {
     if (!token) return;
-    const res = await fetch(`/api/admin/services/${id}`, {
+    const res = await apiFetch(`/api/admin/services/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -393,7 +392,7 @@ export function AdminDashboard({
   async function handleCreatePromo(e: React.FormEvent) {
     e.preventDefault();
     if (!token) return;
-    const res = await fetch('/api/admin/promotions', {
+    const res = await apiFetch('/api/admin/promotions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -428,7 +427,7 @@ export function AdminDashboard({
 
   async function handleTogglePromo(promo: PromotionEvent) {
     if (!token) return;
-    const res = await fetch(`/api/admin/promotions/${promo.id}`, {
+    const res = await apiFetch(`/api/admin/promotions/${promo.id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',
@@ -444,7 +443,7 @@ export function AdminDashboard({
 
   async function handleDeletePromo(id: string) {
     if (!token) return;
-    const res = await fetch(`/api/admin/promotions/${id}`, {
+    const res = await apiFetch(`/api/admin/promotions/${id}`, {
       method: 'DELETE',
       headers: { Authorization: `Bearer ${token}` },
     });
@@ -456,7 +455,7 @@ export function AdminDashboard({
 
   async function handleToggleSpecialist(spec: Specialist) {
     if (!token) return;
-    const res = await fetch(`/api/admin/specialists/${spec.id}`, {
+    const res = await apiFetch(`/api/admin/specialists/${spec.id}`, {
       method: 'PATCH',
       headers: {
         'Content-Type': 'application/json',

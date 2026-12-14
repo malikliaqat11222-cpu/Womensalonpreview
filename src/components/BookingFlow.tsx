@@ -37,6 +37,7 @@ import {
 } from '../i18n';
 import { SafeImage } from './SafeImage';
 import { SpecialistPortrait } from './SpecialistPortrait';
+import { apiFetch } from '../lib/apiClient';
 
 const HOME_SERVICE_FEE_SAR = 150;
 
@@ -152,7 +153,7 @@ export function BookingFlow({
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/bookings', {
+      const res = await apiFetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Camera, Check, ShieldCheck, Star, Trash2, Upload, X } from 'lucide-react';
 import type { Language, ReviewItem, SalonService, ServiceCategory } from '../types';
 import { CATEGORY_LABELS, formatNumber } from '../i18n';
+import { apiFetch } from '../lib/apiClient';
 
 interface TestimonialModalProps {
   open: boolean;
@@ -186,7 +187,7 @@ export function TestimonialModal({
 
     setSubmitting(true);
     try {
-      const res = await fetch('/api/reviews', {
+      const res = await apiFetch('/api/reviews', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

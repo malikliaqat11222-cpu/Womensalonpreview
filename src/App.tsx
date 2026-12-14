@@ -14,6 +14,7 @@ import { Storefront } from './components/Storefront';
 import { BookingFlow, LiveTrackerView } from './components/BookingFlow';
 import { AdminDashboard } from './components/AdminDashboard';
 import { WhatsAppConcierge } from './components/WhatsAppConcierge';
+import { apiFetch, getInitialLocalCatalog, subscribeSalonEvents } from './lib/apiClient';
 
 type AppView = 'storefront' | 'booking' | 'tracker' | 'admin';
 
@@ -33,8 +34,7 @@ export default function App() {
   // Admin Bearer token held strictly in React memory
   const [adminToken, setAdminToken] = useState<string | null>(null);
 
-  const [catalog, setCatalog] = useState<PublicCatalogState | null>(null);
-  const [loadError, setLoadError] = useState<string>('');
+  const [catalog, setCatalog] = useState<PublicCatalogState>(() => getInitialLocalCatalog());
 
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
   const [selectedProducts, setSelectedProducts] = useState<Record<string, number>>({});
@@ -77,19 +77,17 @@ export default function App() {
 
   const fetchCatalog = useCallback(async () => {
     try {
-      const res = await fetch('/api/state');
-      if (!res.ok) throw new Error('Failed to load salon catalog');
-      const data = (await res.json()) as PublicCatalogState;
-      setCatalog(data);
-      setLoadError('');
+      const res = await apiFetch('/api/state');
+      if (res.ok) {
+        const data = (await res.json()) as PublicCatalogState;
+        setCatalog(data);
+        return;
+      }
     } catch {
-      setLoadError(
-        lang === 'ar'
-          ? 'تعذر تحميل بيانات الصالون، يرجى تحديث الصفحة.'
-          : 'Unable to reach Layan Beauty Lounge server. Please refresh.'
-      );
+      // Fallback handled below
     }
-  }, [lang]);
+    setCatalog(getInitialLocalCatalog());
+  }, []);
 
   useEffect(() => {
     fetchCatalog();
@@ -97,42 +95,32 @@ export default function App() {
 
   const refreshTrackedBooking = useCallback(async (refCode: string) => {
     try {
-      const res = await fetch(`/api/bookings/${encodeURIComponent(refCode)}`);
+      const res = await apiFetch(`/api/bookings/${encodeURIComponent(refCode)}`);
       if (res.ok) {
         const json = (await res.json()) as { booking: Booking };
         setActiveBooking(json.booking);
         return true;
       }
     } catch {
-      // ignore transient network errors
+      // ignore transient errors
     }
     return false;
   }, []);
 
   useEffect(() => {
-    const es = new EventSource('/api/events/stream');
-    es.onmessage = (event) => {
-      try {
-        const msg = JSON.parse(event.data) as {
-          type?: string;
-          referenceCode?: string;
-        };
-        if (msg.type === 'catalog_updated') {
-          fetchCatalog();
-        }
-        if (
-          msg.type === 'booking_updated' &&
-          msg.referenceCode &&
-          activeBooking &&
-          activeBooking.referenceCode.toUpperCase() === msg.referenceCode.toUpperCase()
-        ) {
-          refreshTrackedBooking(msg.referenceCode);
-        }
-      } catch {
-        // ignore keepalive frames
+    return subscribeSalonEvents((msg) => {
+      if (msg.type === 'catalog_updated') {
+        fetchCatalog();
       }
-    };
-    return () => es.close();
+      if (
+        msg.type === 'booking_updated' &&
+        msg.referenceCode &&
+        activeBooking &&
+        activeBooking.referenceCode.toUpperCase() === msg.referenceCode.toUpperCase()
+      ) {
+        refreshTrackedBooking(msg.referenceCode);
+      }
+    });
   }, [fetchCatalog, activeBooking, refreshTrackedBooking]);
 
   useEffect(() => {
@@ -399,30 +387,7 @@ export default function App() {
       </header>
 
       <main className="flex-1">
-        {loadError && !catalog && (
-          <div className="max-w-lg mx-auto my-20 p-6 bg-white border border-[#E4D5CD] rounded-2xl text-center space-y-3">
-            <p className="text-sm text-[#1F171A]">{loadError}</p>
-            <button
-              type="button"
-              onClick={fetchCatalog}
-              className="min-h-[44px] px-5 py-2 rounded-lg bg-[#1F171A] text-[#FAF7F4] text-xs font-medium cursor-pointer"
-            >
-              {lang === 'ar' ? 'إعادة المحاولة' : 'Retry'}
-            </button>
-          </div>
-        )}
-
-        {!catalog && !loadError && (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-6">
-            <div className="h-10 w-64 bg-[#EFE2DC] rounded-lg animate-pulse" />
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="h-80 bg-[#EFE2DC] rounded-2xl animate-pulse" />
-              <div className="h-80 bg-[#EFE2DC] rounded-2xl animate-pulse" />
-            </div>
-          </div>
-        )}
-
-        {catalog && view === 'storefront' && (
+        {view === 'storefront' && (
           <Storefront
             lang={lang}
             catalog={catalog}

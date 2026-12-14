@@ -35,6 +35,7 @@ import { SafeImage } from './SafeImage';
 import { SpecialistPortrait } from './SpecialistPortrait';
 import { BeautyBagDrawer } from './BeautyBagDrawer';
 import { ReviewsSection } from './ReviewsSection';
+import { apiFetch } from '../lib/apiClient';
 
 interface StorefrontProps {
   lang: Language;
@@ -147,7 +148,7 @@ export function Storefront({
     setRsvpError('');
     setRsvpSubmitting(true);
     try {
-      const res = await fetch('/api/events/rsvp', {
+      const res = await apiFetch('/api/events/rsvp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
