@@ -1,0 +1,103 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-arabic-display: "Tajawal", "IBM Plex Sans Arabic", sans-serif;
+  --font-arabic-sans: "IBM Plex Sans Arabic", "Tajawal", sans-serif;
+
+  --color-pearl: #FAF7F4;
+  --color-champagne: #EFE2DC;
+  --color-champagne-light: #F6ECE7;
+  --color-obsidian: #1F171A;
+  --color-obsidian-soft: #31252A;
+  --color-ink-muted: #5F4E54;
+  --color-gold: #C69C53;
+  --color-gold-deep: #8E6B28;
+  --color-hairline: #E4D5CD;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--color-pearl);
+    color: var(--color-obsidian);
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    overflow-x: clip;
+    -webkit-tap-highlight-color: rgba(198, 156, 83, 0.16);
+  }
+
+  html[dir="rtl"] {
+    font-family: var(--font-arabic-sans);
+  }
+
+  .font-editorial {
+    font-family: var(--font-display);
+  }
+
+  html[dir="rtl"] .font-editorial {
+    font-family: var(--font-arabic-display);
+    letter-spacing: 0;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    outline-color: var(--color-gold);
+    touch-action: manipulation;
+  }
+
+  /* Prevent iOS Safari automatic zoom when tapping form inputs on mobile */
+  @media (max-width: 640px) {
+    input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+    select,
+    textarea {
+      font-size: 16px;
+    }
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.gold-cta-glow {
+  box-shadow: 0 10px 30px -8px rgba(198, 156, 83, 0.45);
+}
+
+.gold-cta-glow:hover {
+  box-shadow: 0 14px 34px -6px rgba(198, 156, 83, 0.62);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

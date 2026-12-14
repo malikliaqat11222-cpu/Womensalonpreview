@@ -1,0 +1,6 @@
+{
+  "name": "Layan Beauty Lounge — Madinah Luxury Salon & Spa",
+  "description": "Bilingual luxury women's beauty salon, Moroccan Hammam spa, VIP home-service booking, live appointment tracker, and owner executive dashboard for Layan Beauty Lounge in Madinah, Saudi Arabia.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
